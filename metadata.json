@@ -1,0 +1,7 @@
+{
+  "name": "Lumina AI Sales Suite",
+  "description": "Professional AI-powered sales suite for product photography, market prediction, and strategic outreach.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
