@@ -1,5 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
+import Markdown from 'react-markdown';
+import Mermaid from './Mermaid';
 import { ClientProfile, UpsellSuggestion, DeepDiveAnalysis, DiscoverySession } from '../types';
 import { generateUpsellSuggestions, performDeepDive } from '../services/geminiService';
 import { generateDiscoveryPDF } from '../services/pdfService';
@@ -377,6 +379,114 @@ const DiscoveryDashboard: React.FC<DiscoveryDashboardProps> = ({ clientProfile, 
                         {/* 6. Product Collection */}
                         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-gray-700 transition-all shadow-lg h-fit"><h4 className="text-sm font-bold text-blue-400 uppercase mb-4 flex items-center"><span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span> Curated Kit (20)</h4><div className="space-y-4 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar">{[{ title: 'Compliance & Safety', items: deepDiveData.actionableContext.productCollection?.complianceKit, icon: '🛠' },{ title: 'Event & Engagement', items: deepDiveData.actionableContext.productCollection?.eventKit, icon: '📆' },{ title: 'Recruitment & Retention', items: deepDiveData.actionableContext.productCollection?.recruitmentKit, icon: '📈' },{ title: 'Seasonal & Regional', items: deepDiveData.actionableContext.productCollection?.seasonalKit, icon: '🌏' }].map((kit, idx) => (<div key={idx} className="bg-gray-950/50 rounded-lg p-3"><h5 className="text-[10px] font-bold text-gray-400 mb-2 flex items-center uppercase tracking-wider"><span className="mr-2 text-base">{kit.icon}</span> {kit.title}</h5><ul className="space-y-1.5 border-l-2 border-gray-800 pl-3">{kit.items?.map((item, i) => (<li key={i} onClick={() => onProductSelect(item.split(' - ')[0])} className="text-[11px] text-gray-400 leading-tight hover:text-white transition-colors cursor-pointer hover:bg-gray-800/50 rounded px-1 -ml-1 py-0.5">{item}</li>))}</ul></div>))}</div></div>
                     </div>
+
+                    {/* 7. Visual War Room */}
+                    {deepDiveData.visualWarRoom && (
+                        <div className="lg:col-span-3 space-y-6 mt-6">
+                            <div className="flex items-center justify-between border-b border-gray-800 pb-2">
+                                <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest">Section 10: The Visual War Room</h3>
+                                <span className="text-xs text-gray-600">Graphics & Slide Deck Export</span>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                {/* 10A. Ecosystem Map */}
+                                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 hover:border-gray-700 transition-all shadow-lg">
+                                    <h4 className="text-sm font-bold text-emerald-400 uppercase mb-4 flex items-center">
+                                        <span className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></span> 10A. Ecosystem & Influence Map
+                                    </h4>
+                                    <Mermaid chart={deepDiveData.visualWarRoom.ecosystemMap} />
+                                </div>
+
+                                {/* 10D. Financial Metrics */}
+                                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 hover:border-gray-700 transition-all shadow-lg">
+                                    <h4 className="text-sm font-bold text-blue-400 uppercase mb-4 flex items-center">
+                                        <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span> 10D. Quick-Glance Financial Metrics
+                                    </h4>
+                                    <div className="space-y-4">
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="bg-gray-950 p-3 rounded-xl border border-gray-800">
+                                                <div className="text-[10px] text-gray-500 uppercase font-bold mb-1">LTV Potential</div>
+                                                <div className={`text-sm font-bold ${deepDiveData.visualWarRoom.financialMetrics.ltvPotential === 'High' ? 'text-green-400' : deepDiveData.visualWarRoom.financialMetrics.ltvPotential === 'Med' ? 'text-yellow-400' : 'text-red-400'}`}>
+                                                    {deepDiveData.visualWarRoom.financialMetrics.ltvPotential}
+                                                </div>
+                                            </div>
+                                            <div className="bg-gray-950 p-3 rounded-xl border border-gray-800">
+                                                <div className="text-[10px] text-gray-500 uppercase font-bold mb-1">Barrier to Entry</div>
+                                                <div className={`text-sm font-bold ${deepDiveData.visualWarRoom.financialMetrics.barrierToEntry === 'Low' ? 'text-green-400' : deepDiveData.visualWarRoom.financialMetrics.barrierToEntry === 'Med' ? 'text-yellow-400' : 'text-red-400'}`}>
+                                                    {deepDiveData.visualWarRoom.financialMetrics.barrierToEntry}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="bg-gray-950 p-4 rounded-xl border border-gray-800">
+                                            <div className="text-[10px] text-gray-500 uppercase font-bold mb-2">Competitor Threat</div>
+                                            <p className="text-xs text-gray-300 leading-relaxed">{deepDiveData.visualWarRoom.financialMetrics.competitorThreat}</p>
+                                        </div>
+                                        <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-xl">
+                                            <div className="text-[10px] text-blue-400 uppercase font-bold mb-1">Trojan Horse Entry Item</div>
+                                            <p className="text-sm text-white font-bold">{deepDiveData.visualWarRoom.financialMetrics.trojanHorseItem}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* 10B. 12-Month Calendar Cycle */}
+                            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 hover:border-gray-700 transition-all shadow-lg">
+                                <h4 className="text-sm font-bold text-yellow-400 uppercase mb-4 flex items-center">
+                                    <span className="w-2 h-2 bg-yellow-500 rounded-full mr-2"></span> 10B. 12-Month Calendar Cycle (Visual Heatmap)
+                                </h4>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left text-xs">
+                                        <thead>
+                                            <tr className="border-b border-gray-800">
+                                                <th className="pb-3 font-bold text-gray-500 uppercase">Month</th>
+                                                <th className="pb-3 font-bold text-gray-500 uppercase">Industry Cycle</th>
+                                                <th className="pb-3 font-bold text-gray-500 uppercase">Merch Action</th>
+                                                <th className="pb-3 font-bold text-gray-500 uppercase">Psych Trigger</th>
+                                                <th className="pb-3 font-bold text-gray-500 uppercase">Boardroom Agent</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-800/50">
+                                            {deepDiveData.visualWarRoom.calendarHeatmap.map((item, i) => (
+                                                <tr key={i} className="hover:bg-gray-800/30 transition-colors">
+                                                    <td className="py-3 font-bold text-white flex items-center gap-2">
+                                                        {item.status === 'high' ? '🟢' : item.status === 'planning' ? '🟡' : '🔴'}
+                                                        {item.month}
+                                                    </td>
+                                                    <td className="py-3 text-gray-300">{item.cycle}</td>
+                                                    <td className="py-3 text-gray-300">{item.action}</td>
+                                                    <td className="py-3 text-gray-300">{item.trigger}</td>
+                                                    <td className="py-3 text-sky-400 font-medium">{item.agent}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            {/* 10C. Slide Deck Export */}
+                            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 hover:border-gray-700 transition-all shadow-lg">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h4 className="text-sm font-bold text-purple-400 uppercase flex items-center">
+                                        <span className="text-lg mr-2">🖥️</span> 10C. Notebook LM / Slide Deck Export
+                                    </h4>
+                                    <button 
+                                        onClick={() => {
+                                            if (deepDiveData.visualWarRoom?.slideDeckExport) {
+                                                navigator.clipboard.writeText(deepDiveData.visualWarRoom.slideDeckExport);
+                                                alert("Slide deck export copied to clipboard!");
+                                            }
+                                        }}
+                                        className="text-[10px] bg-purple-900/30 text-purple-300 border border-purple-500/30 px-3 py-1 rounded-lg hover:bg-purple-900/50 transition-all"
+                                    >
+                                        Copy Markdown
+                                    </button>
+                                </div>
+                                <div className="bg-gray-950 p-6 rounded-xl border border-gray-800 prose prose-invert prose-sm max-w-none">
+                                    <Markdown>{deepDiveData.visualWarRoom.slideDeckExport}</Markdown>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             ) : (
                 <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-gray-800 rounded-3xl bg-gray-900/20 p-20 text-center opacity-50">

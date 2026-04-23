@@ -103,6 +103,25 @@ export interface FinancialHealthCheck {
     };
 }
 
+export interface VisualWarRoom {
+    ecosystemMap: string; // Mermaid.js code
+    calendarHeatmap: {
+        month: string;
+        cycle: string;
+        action: string;
+        trigger: string;
+        agent: string;
+        status: 'high' | 'planning' | 'dead';
+    }[];
+    slideDeckExport: string; // Markdown format
+    financialMetrics: {
+        ltvPotential: 'High' | 'Med' | 'Low';
+        barrierToEntry: 'High' | 'Med' | 'Low';
+        competitorThreat: string;
+        trojanHorseItem: string;
+    };
+}
+
 export interface DeepDiveAnalysis {
     strategicInsight: {
         marketIntelligence: {
@@ -111,7 +130,7 @@ export interface DeepDiveAnalysis {
             workforceDynamics: string;
             painPoint: string;
         };
-        financialHealthCheck?: FinancialHealthCheck;
+        financialHealthCheck: FinancialHealthCheck;
         psychologicalProfile: {
             discArchetype: string;
             marketingInsights: {
@@ -153,6 +172,7 @@ export interface DeepDiveAnalysis {
             seasonalKit: string[];
         };
     };
+    visualWarRoom?: VisualWarRoom;
     sources: { title: string, url: string }[];
 }
 

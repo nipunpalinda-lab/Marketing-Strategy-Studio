@@ -229,7 +229,13 @@ export const performDeepDive = async (profile: ClientProfile): Promise<DeepDiveA
     const ai = createAIClient();
     const prompt = `Perform a deep dive analysis for ${profile.companyName || 'Unknown'} in ${profile.industry || 'Unknown Industry'}. Location: ${profile.clientLocation || 'Unknown Location'}.
     Return JSON matching DeepDiveAnalysis interface.
-    Include strategicInsight (marketIntelligence, financialHealthCheck, psychologicalProfile, strategyLevers, brandMessaging, dayInTheLife), actionableContext (eventCalendar, productCollection), and sources.`;
+    Include strategicInsight (marketIntelligence, financialHealthCheck, psychologicalProfile, strategyLevers, brandMessaging, dayInTheLife), actionableContext (eventCalendar, productCollection), visualWarRoom (ecosystemMap, calendarHeatmap, slideDeckExport, financialMetrics), and sources.
+    
+    For visualWarRoom:
+    - ecosystemMap: Mermaid.js mindmap/flowchart code. Put ${profile.companyName || 'Company'} in center.
+    - calendarHeatmap: 12-month cycle with month, cycle, action, trigger, agent (one of the 9 Syndicate agents: Chairman, Alchemist, Crux, Empath, Maverick, Experience Architect, Value Titan, Hospitality Curator, Brand Anthropologist), and status (high, planning, dead).
+    - slideDeckExport: Structured markdown for 5 slides (Punchy Campaign, Core Challenge, Boardroom Verdict, Targeted Touchpoints, ROI).
+    - financialMetrics: 4-point summary (LTV, Barrier, Competitor Threat, Trojan Horse).`;
 
     const response = await ai.models.generateContent({
         model: 'gemini-3.1-pro-preview',
@@ -360,6 +366,39 @@ export const performDeepDive = async (profile: ClientProfile): Promise<DeepDiveA
                             }
                         },
                         required: ["eventCalendar", "productCollection"]
+                    },
+                    visualWarRoom: {
+                        type: Type.OBJECT,
+                        properties: {
+                            ecosystemMap: { type: Type.STRING },
+                            calendarHeatmap: {
+                                type: Type.ARRAY,
+                                items: {
+                                    type: Type.OBJECT,
+                                    properties: {
+                                        month: { type: Type.STRING },
+                                        cycle: { type: Type.STRING },
+                                        action: { type: Type.STRING },
+                                        trigger: { type: Type.STRING },
+                                        agent: { type: Type.STRING },
+                                        status: { type: Type.STRING, enum: ['high', 'planning', 'dead'] }
+                                    },
+                                    required: ["month", "cycle", "action", "trigger", "agent", "status"]
+                                }
+                            },
+                            slideDeckExport: { type: Type.STRING },
+                            financialMetrics: {
+                                type: Type.OBJECT,
+                                properties: {
+                                    ltvPotential: { type: Type.STRING, enum: ['High', 'Med', 'Low'] },
+                                    barrierToEntry: { type: Type.STRING, enum: ['High', 'Med', 'Low'] },
+                                    competitorThreat: { type: Type.STRING },
+                                    trojanHorseItem: { type: Type.STRING }
+                                },
+                                required: ["ltvPotential", "barrierToEntry", "competitorThreat", "trojanHorseItem"]
+                            }
+                        },
+                        required: ["ecosystemMap", "calendarHeatmap", "slideDeckExport", "financialMetrics"]
                     },
                     sources: {
                         type: Type.ARRAY,
